@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>兜兜時光WeTime</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F5F1EA;
+    --paper-2:#EDE7DB;
+    --card:#FFFFFF;
+    --ink:#26232C;
+    --ink-soft:#726C78;
+    --line:#E2DACB;
+    --a:#C4506B;
+    --a-soft:rgba(196,80,107,.13);
+    --a-soft-2:rgba(196,80,107,.28);
+    --b:#2E6F6B;
+    --b-soft:rgba(46,111,107,.13);
+    --b-soft-2:rgba(46,111,107,.28);
+    --gold:#D9A441;
+    --gold-soft:rgba(217,164,65,.20);
+    --danger:#B5473F;
+    --radius:16px;
+    --radius-sm:10px;
+    --shadow:0 10px 28px rgba(38,35,44,.10);
+    --shadow-sm:0 3px 10px rgba(38,35,44,.07);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Noto Sans TC',-apple-system,BlinkMacSystemFont,'PingFang TC','Microsoft JhengHei',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:28px;
+  }
+  h1,h2,h3{font-family:'Noto Serif TC',serif; margin:0;}
+  button{font-family:inherit; cursor:pointer;}
+  input,textarea,select{font-family:inherit;}
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.001ms !important; transition-duration:.001ms !important;}
+  }
+
+  .app{max-width:520px; margin:0 auto; padding:0 14px;}
+
+  /* ---------- Header ---------- */
+  .app-header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 2px 8px;
+  }
+  .header-title{font-size:22px; font-weight:900; letter-spacing:.02em;}
+  .header-title .dot{color:var(--a); font-size:.8em; vertical-align:middle;}
+  .header-sub{font-size:12px; color:var(--ink-soft); margin-top:2px; font-weight:500;}
+  .header-actions{display:flex; align-items:center; gap:8px;}
+  .lock-label{font-size:11px; color:var(--ink-soft); font-weight:600; white-space:nowrap;}
+  .icon-btn{
+    width:38px; height:38px; border-radius:50%; border:1px solid var(--line);
+    background:var(--card); font-size:16px; display:flex; align-items:center; justify-content:center;
+    box-shadow:var(--shadow-sm);
+  }
+  .icon-btn.locked{background:var(--a); color:#fff; border-color:var(--a);}
+
+  .anniv-strip{
+    display:none; gap:8px; overflow-x:auto; padding-bottom:2px; margin:4px 0 12px;
+    scrollbar-width:none;
+  }
+  .anniv-strip::-webkit-scrollbar{display:none;}
+  .anniv-strip.show{display:flex;}
+  .anniv-chip{
+    flex:0 0 auto; display:flex; align-items:center; gap:5px;
+    background:linear-gradient(90deg, var(--a-soft), var(--gold-soft));
+    border:1px solid var(--line); border-radius:20px; padding:7px 13px;
+    font-size:12px; font-weight:500; color:var(--ink); white-space:nowrap;
+  }
+  .anniv-chip b{font-family:'Noto Serif TC',serif; font-weight:700;}
+  .anniv-chip.manage{background:var(--paper-2); border-style:dashed; color:var(--ink-soft); cursor:pointer;}
+
+  .first-run-tip{
+    display:none; background:var(--card); border:1px dashed var(--line); border-radius:var(--radius-sm);
+    padding:12px 14px; font-size:12.5px; color:var(--ink-soft); margin-bottom:12px; text-align:center;
+  }
+  .first-run-tip.show{display:block;}
+
+  /* ---------- Month nav ---------- */
+  .month-nav{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:12px;
+  }
+  .nav-btn{
+    width:34px; height:34px; border-radius:50%; border:1px solid var(--line);
+    background:var(--card); font-size:14px; box-shadow:var(--shadow-sm);
+  }
+  .month-label{font-family:'Noto Serif TC',serif; font-weight:700; font-size:19px;}
+  .month-label .yr{font-size:13px; color:var(--ink-soft); font-weight:500; margin-right:6px;}
+  .today-btn{font-size:11px; color:var(--ink-soft); background:none; border:1px solid var(--line); border-radius:20px; padding:4px 10px;}
+
+  /* ---------- Summary cards ---------- */
+  .summary-row{
+    display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin-bottom:14px;
+    scrollbar-width:none;
+  }
+  .summary-row::-webkit-scrollbar{display:none;}
+  .summary-card{
+    flex:0 0 auto; min-width:104px; background:var(--card); border-radius:var(--radius-sm);
+    border:1px solid var(--line); padding:10px 13px; box-shadow:var(--shadow-sm);
+  }
+  .summary-card .top{display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink-soft); font-weight:600;}
+  .summary-card .swatch{width:9px; height:9px; border-radius:50%; flex:0 0 auto;}
+  .summary-card .num{font-family:'Noto Serif TC',serif; font-size:24px; font-weight:700; margin-top:2px;}
+  .summary-card .num span{font-size:12px; font-weight:500; color:var(--ink-soft); margin-left:2px;}
+  .summary-card.mutual{background:linear-gradient(135deg, var(--gold-soft), #fff);}
+
+  /* ---------- Calendar grid ---------- */
+  .weekday-row{display:grid; grid-template-columns:repeat(7,1fr); margin-bottom:6px;}
+  .weekday{text-align:center; font-size:11.5px; color:var(--ink-soft); font-weight:600;}
+  .cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:5px;}
+  .cal-cell{
+    position:relative; background:var(--card); border-radius:11px; border:1px solid var(--line);
+    min-height:74px; padding:5px 4px 6px; display:flex; flex-direction:column; align-items:stretch;
+    overflow:hidden;
+  }
+  .cal-cell.outside{opacity:.38;}
+  .cal-cell.mutual{border-color:transparent;}
+  .cal-cell.mutual::before{
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background:
+      radial-gradient(circle at 8% 8%, var(--a-soft-2), transparent 55%),
+      radial-gradient(circle at 92% 92%, var(--b-soft-2), transparent 55%);
+    mix-blend-mode:multiply; opacity:.75;
+  }
+  .cal-cell.mutual.fullday{box-shadow:inset 0 0 0 1.5px var(--gold);}
+  .cell-date{
+    font-family:'Noto Serif TC',serif; font-size:12.5px; font-weight:700; color:var(--ink);
+    width:20px; height:20px; display:flex; align-items:center; justify-content:center; border-radius:50%;
+    position:relative; z-index:1;
+  }
+  .cal-cell.today .cell-date{background:var(--ink); color:#fff;}
+  .cell-chips{display:flex; flex-direction:column; gap:3px; margin-top:4px; position:relative; z-index:1;}
+  .chip{
+    display:flex; align-items:center; gap:3px; font-size:10.5px; font-weight:600; border-radius:6px;
+    padding:2px 4px; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .chip .av{font-size:9px;}
+  .chip.empty{color:var(--ink-soft); background:var(--paper-2); font-weight:500;}
+  .chip.off{border:1px dashed currentColor;}
+  .mutual-glyph{position:absolute; top:3px; right:4px; font-size:10px; z-index:1;}
+  .note-dot{position:absolute; bottom:2px; right:3px; font-size:10px; line-height:1; z-index:1;}
+  .anniv-flag{position:absolute; bottom:2px; left:3px; font-size:10px; line-height:1; z-index:2;}
+  .cal-cell.anniv-day{background:linear-gradient(160deg, var(--a-soft), var(--card) 65%);}
+
+  /* ---------- Month overview ---------- */
+  .overview{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px;
+    margin-top:18px; box-shadow:var(--shadow-sm);
+  }
+  .overview h2{font-size:16px; margin-bottom:12px;}
+  .ov-member{margin-bottom:12px;}
+  .ov-member:last-child{margin-bottom:0;}
+  .ov-member-head{display:flex; align-items:center; gap:7px; font-size:13.5px; font-weight:700; margin-bottom:6px;}
+  .ov-member-head .swatch{width:10px; height:10px; border-radius:50%;}
+  .ov-member-head .cnt{color:var(--ink-soft); font-weight:500; font-size:12px;}
+  .ov-days{display:flex; flex-wrap:wrap; gap:5px;}
+  .ov-day{
+    font-size:12px; font-weight:600; width:26px; height:26px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; border:1px solid var(--line); background:var(--paper);
+  }
+  .ov-day.gold{background:var(--gold-soft); border-color:var(--gold); color:#7a5c1c;}
+  .ov-empty{font-size:12px; color:var(--ink-soft);}
+  .ov-divider{height:1px; background:var(--line); margin:12px 0;}
+
+  /* ---------- Bottom actions ---------- */
+  .bottom-actions{display:flex; gap:6px; margin-top:20px;}
+  .action-btn{
+    flex:1; background:var(--card); border:1px solid var(--line); border-radius:var(--radius-sm);
+    padding:10px 2px; font-size:11px; font-weight:600; color:var(--ink); box-shadow:var(--shadow-sm);
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+  }
+  .action-btn .ic{font-size:16px;}
+
+  .footer-credit{text-align:right; font-size:10px; color:var(--ink-soft); opacity:.55; margin-top:14px; padding-right:2px; font-style:italic; letter-spacing:.02em;}
+
+  /* ---------- Sheets / modals ---------- */
+  .sheet-backdrop{
+    position:fixed; inset:0; background:rgba(38,35,44,.42); opacity:0; pointer-events:none;
+    transition:opacity .22s ease; z-index:40;
+  }
+  .sheet-backdrop.show{opacity:1; pointer-events:auto;}
+  .sheet{
+    position:fixed; left:0; right:0; bottom:0; max-width:520px; margin:0 auto;
+    background:var(--paper); border-radius:20px 20px 0 0; box-shadow:0 -8px 30px rgba(0,0,0,.18);
+    transform:translateY(100%); transition:transform .26s cubic-bezier(.2,.8,.3,1);
+    max-height:88vh; overflow-y:auto; z-index:41; padding:16px 16px 26px;
+  }
+  .sheet.show{transform:translateY(0);}
+  .sheet-header{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+  .sheet-header h2{font-size:18px;}
+  .sheet-header .sub{font-size:11.5px; color:var(--ink-soft); font-weight:500; margin-top:2px;}
+  .sheet-close{
+    width:30px; height:30px; border-radius:50%; border:1px solid var(--line); background:var(--card);
+    font-size:14px; flex:0 0 auto;
+  }
+  .grabber{width:36px; height:4px; background:var(--line); border-radius:3px; margin:0 auto 12px;}
+
+  .member-block{background:var(--card); border-radius:var(--radius-sm); border:1px solid var(--line); padding:13px; margin-bottom:10px;}
+  .member-block-head{display:flex; align-items:center; gap:7px; margin-bottom:10px; font-weight:700; font-size:14px;}
+  .member-block-head .av{
+    width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:12px; color:#fff;
+  }
+  .field-label{font-size:11.5px; color:var(--ink-soft); font-weight:600; margin:8px 0 6px;}
+  .pill-row{display:flex; flex-wrap:wrap; gap:6px;}
+  .pill{
+    border:1px solid var(--line); background:var(--paper); border-radius:20px; padding:6px 12px;
+    font-size:12px; font-weight:600; color:var(--ink);
+  }
+  .pill.selected{color:#fff; border-color:transparent;}
+  .pill.clear{color:var(--ink-soft);}
+  .shift-caption{font-size:11px; color:var(--ink-soft); margin-top:6px;}
+
+  .slot-list{display:flex; flex-wrap:wrap; gap:6px; margin:8px 0;}
+  .slot-chip{
+    display:flex; align-items:center; gap:6px; background:var(--paper-2); border-radius:20px; padding:5px 6px 5px 11px;
+    font-size:12px; font-weight:600;
+  }
+  .slot-chip button{width:18px; height:18px; border-radius:50%; border:none; background:var(--card); font-size:10px; line-height:1;}
+  .slot-add-row{display:flex; align-items:center; gap:6px; margin-top:4px;}
+  .time-input{
+    border:1px solid var(--line); border-radius:8px; padding:6px 7px; font-size:12.5px; background:var(--paper); width:88px;
+  }
+  .slot-add-row span{color:var(--ink-soft); font-size:12px;}
+  .add-slot-btn{
+    border:none; background:var(--ink); color:#fff; border-radius:8px; padding:6px 11px; font-size:12px; font-weight:600;
+  }
+
+  .mutual-box{border-radius:var(--radius-sm); padding:13px; margin:12px 0; font-size:13px; font-weight:600; line-height:1.6;}
+  .mutual-box.fullday{background:var(--gold-soft); color:#7a5c1c;}
+  .mutual-box.partial{background:var(--gold-soft); color:#7a5c1c;}
+  .mutual-box.none{background:var(--paper-2); color:var(--ink-soft); font-weight:500;}
+  .mutual-box.unknown{background:var(--paper-2); color:var(--ink-soft); font-weight:500;}
+  .mutual-box .win{display:inline-block; background:rgba(255,255,255,.55); border-radius:20px; padding:3px 10px; margin:3px 4px 0 0; font-size:12px;}
+
+  .note-input{
+    border:1px solid var(--line); border-radius:8px; background:var(--paper);
+    padding:8px 10px; font-size:13px; color:var(--ink);
+  }
+  .stat-row{
+    display:flex; align-items:center; justify-content:space-between; background:var(--card);
+    border:1px solid var(--line); border-radius:var(--radius-sm); padding:9px 12px; margin-bottom:6px; font-size:13px;
+  }
+  .stat-row .label{display:flex; align-items:center; gap:8px; font-weight:700;}
+  .stat-row .label .dot{width:10px; height:10px; border-radius:50%; flex:0 0 auto;}
+  .stat-row .counts{color:var(--ink-soft); font-size:11.5px; font-weight:600; white-space:nowrap;}
+
+  .day-delete{margin-top:14px; width:100%; background:none; border:1px solid var(--line); color:var(--danger); border-radius:var(--radius-sm); padding:10px; font-size:12.5px; font-weight:600;}
+
+  .settings-row{
+    display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line);
+    border-radius:var(--radius-sm); padding:10px 12px; margin-bottom:8px;
+  }
+  .settings-row .swatch-dot{width:14px; height:14px; border-radius:50%; flex:0 0 auto;}
+  .settings-row .info{flex:1; min-width:0;}
+  .settings-row .name{font-weight:700; font-size:13.5px;}
+  .settings-row .meta{font-size:11.5px; color:var(--ink-soft); margin-top:1px;}
+  .settings-row .row-actions{display:flex; gap:6px;}
+  .row-icon-btn{width:28px; height:28px; border-radius:50%; border:1px solid var(--line); background:var(--paper); font-size:12px;}
+
+  .form-card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius-sm); padding:13px; margin-top:10px;}
+  .form-row{margin-bottom:10px;}
+  .form-row label{display:block; font-size:11.5px; color:var(--ink-soft); font-weight:600; margin-bottom:5px;}
+  .form-row input[type=text], .form-row input[type=date], .form-row input[type=time]{
+    width:100%; border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:13px; background:var(--paper);
+  }
+  .form-row-inline{display:flex; gap:8px;}
+  .form-row-inline > div{flex:1;}
+  .toggle-row{display:flex; align-items:center; justify-content:space-between; background:var(--paper); border-radius:8px; padding:9px 11px;}
+  .switch{width:38px; height:22px; border-radius:20px; background:var(--line); position:relative; border:none; flex:0 0 auto;}
+  .switch.on{background:var(--b);}
+  .switch::after{content:''; position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:#fff; transition:transform .18s;}
+  .switch.on::after{transform:translateX(16px);}
+  .swatch-picker{display:grid; grid-template-columns:repeat(8,1fr); gap:9px;}
+  .swatch-opt{width:30px; height:30px; border-radius:50%; border:2px solid transparent; box-shadow:0 0 0 1px rgba(38,35,44,.08); cursor:pointer; justify-self:center;}
+  .swatch-opt.picked{border-color:var(--ink); box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink);}
+  .emoji-picker{border:1px solid var(--line); border-radius:12px; background:var(--paper); overflow:hidden;}
+  .emoji-tabs{display:flex; gap:5px; overflow-x:auto; padding:8px; border-bottom:1px solid var(--line); scrollbar-width:none;}
+  .emoji-tabs::-webkit-scrollbar{display:none;}
+  .emoji-tab{flex:0 0 auto; border:1px solid var(--line); background:var(--card); border-radius:16px; padding:5px 9px; font-size:11px; font-weight:600; color:var(--ink-soft);}
+  .emoji-tab.active{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .emoji-toolbar{display:flex; align-items:center; gap:8px; padding:8px 8px 0;}
+  .emoji-current{width:38px; height:38px; flex:0 0 auto; border-radius:10px; background:var(--card); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:22px;}
+  .emoji-hint{font-size:11px; line-height:1.45; color:var(--ink-soft);}
+  .avatar-picker{display:grid; grid-template-columns:repeat(8,1fr); gap:5px; padding:8px; max-height:220px; overflow-y:auto;}
+  .avatar-opt{width:34px; height:34px; border-radius:9px; border:1px solid var(--line); background:var(--card); font-size:18px; display:flex; align-items:center; justify-content:center; cursor:pointer; justify-self:center;}
+  .avatar-opt:hover{background:var(--paper-2);}
+  .avatar-opt.picked{border-color:var(--ink); background:var(--paper-2); box-shadow:inset 0 0 0 1px var(--ink);}
+  @media (max-width:390px){
+    .swatch-picker{grid-template-columns:repeat(8,1fr); gap:6px;}
+    .swatch-opt{width:27px; height:27px;}
+    .avatar-picker{grid-template-columns:repeat(7,1fr);}
+  }
+  .form-actions{display:flex; gap:8px; margin-top:12px;}
+  .btn{flex:1; border:none; border-radius:9px; padding:10px; font-size:13px; font-weight:700;}
+  .btn-primary{background:var(--ink); color:#fff;}
+  .btn-ghost{background:var(--paper-2); color:var(--ink);}
+  .add-new-row{width:100%; border:1px dashed var(--line); background:none; border-radius:var(--radius-sm); padding:10px; font-size:12.5px; font-weight:600; color:var(--ink-soft); margin-top:2px;}
+
+  .sync-status{display:flex; align-items:center; gap:8px; background:var(--card); border:1px solid var(--line); border-radius:var(--radius-sm); padding:12px; margin-bottom:12px;}
+  .sync-dot{width:9px; height:9px; border-radius:50%; background:var(--ink-soft);}
+  .sync-dot.on{background:var(--b);}
+  .sync-code-row{display:flex; gap:8px;}
+  .sync-code-row input{flex:1; text-transform:uppercase; letter-spacing:.08em;}
+  .dice-btn{width:40px; border:1px solid var(--line); background:var(--card); border-radius:8px; font-size:15px;}
+  .sync-note{font-size:11.5px; color:var(--ink-soft); margin-top:10px; line-height:1.6;}
+
+  .confirm-backdrop{position:fixed; inset:0; background:rgba(38,35,44,.45); display:none; align-items:center; justify-content:center; z-index:60; padding:20px;}
+  .confirm-backdrop.show{display:flex;}
+  .confirm-box{background:var(--card); border-radius:var(--radius); padding:20px; max-width:340px; width:100%; box-shadow:var(--shadow);}
+  .confirm-box p{font-size:13.5px; line-height:1.6; margin:0 0 16px;}
+  .confirm-actions{display:flex; gap:8px;}
+
+  .toast-container{position:fixed; bottom:18px; left:0; right:0; display:flex; flex-direction:column; align-items:center; gap:8px; z-index:80; pointer-events:none;}
+  .toast{background:var(--ink); color:#fff; padding:9px 18px; border-radius:20px; font-size:12.5px; font-weight:600; box-shadow:var(--shadow); opacity:0; transform:translateY(8px); transition:opacity .2s, transform .2s;}
+  .toast.show{opacity:1; transform:translateY(0);}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="app-header">
+    <div>
+      <h1 class="header-title">兜兜時光WeTime<span class="dot"> ♡</span></h1>
+      <div class="header-sub" id="headerSub">兜出我們的專屬時光。</div>
+    </div>
+    <div class="header-actions">
+      <span class="lock-label" id="lockLabel">鎖定班表</span>
+      <button class="icon-btn" id="lockBtn" onclick="toggleLock()" title="鎖定/解鎖">🔓</button>
+    </div>
+  </header>
+
+  <div class="anniv-strip" id="annivStrip"></div>
+  <div class="first-run-tip" id="firstRunTip">點一下日期，開始安排你們的班表與可約會時段吧 💏</div>
+
+  <div class="month-nav">
+    <button class="nav-btn" onclick="changeMonth(-1)">◀</button>
+    <div style="text-align:center;">
+      <div class="month-label"><span class="yr" id="yrLabel"></span><span id="moLabel"></span></div>
+      <button class="today-btn" onclick="goToday()">回到今天</button>
+    </div>
+    <button class="nav-btn" onclick="changeMonth(1)">▶</button>
+  </div>
+
+  <div class="summary-row" id="summaryRow"></div>
+
+  <div class="weekday-row">
+    <div class="weekday">一</div><div class="weekday">二</div><div class="weekday">三</div>
+    <div class="weekday">四</div><div class="weekday">五</div><div class="weekday">六</div><div class="weekday">日</div>
+  </div>
+  <div class="cal-grid" id="calGrid"></div>
+
+  <section class="overview" id="overview"></section>
+
+  <div class="bottom-actions">
+    <button class="action-btn" onclick="openSheet('shift')"><span class="ic">🗓️</span>班別設定</button>
+    <button class="action-btn" onclick="openSheet('member')"><span class="ic">💑</span>成員 / 紀念日</button>
+    <button class="action-btn" onclick="openSheet('note')"><span class="ic">📝</span>記事</button>
+    <button class="action-btn" onclick="openSheet('sync')"><span class="ic">☁️</span>雲端同步</button>
+  </div>
+  <div class="footer-credit">Design by Huang DCM</div>
+</div>
+
+<div class="sheet-backdrop" id="backdrop" onclick="closeAllSheets()"></div>
+
+<div class="sheet" id="sheetDay">
+  <div class="grabber"></div>
+  <div class="sheet-header">
+    <div>
+      <h2 id="dayTitle"></h2>
+      <div class="sub" id="daySub"></div>
+    </div>
+    <button class="sheet-close" onclick="closeAllSheets()">✕</button>
+  </div>
+  <div class="sheet-body" id="dayBody"></div>
+</div>
+
+<div class="sheet" id="sheetShift">
+  <div class="grabber"></div>
+  <div class="sheet-header">
+    <div><h2>班別設定</h2><div class="sub">設定班別代碼與上下班時間</div></div>
+    <button class="sheet-close" onclick="closeAllSheets()">✕</button>
+  </div>
+  <div class="sheet-body" id="shiftBody"></div>
+</div>
+
+<div class="sheet" id="sheetMember">
+  <div class="grabber"></div>
+  <div class="sheet-header">
+    <div><h2>成員 / 紀念日</h2><div class="sub">管理雙方名稱、頭像與紀念日</div></div>
+    <button class="sheet-close" onclick="closeAllSheets()">✕</button>
+  </div>
+  <div class="sheet-body" id="memberBody"></div>
+</div>
+
+<div class="sheet" id="sheetNote">
+  <div class="grabber"></div>
+  <div class="sheet-header">
+    <div><h2>記事</h2><div class="sub">常用記事設定・搜尋・統計</div></div>
+    <button class="sheet-close" onclick="closeAllSheets()">✕</button>
+  </div>
+  <div class="sheet-body" id="noteBody"></div>
+</div>
+
+<div class="sheet" id="sheetSync">
+  <div class="grabber"></div>
+  <div class="sheet-header">
+    <div><h2>雲端同步</h2><div class="sub">用同一組代碼，讓兩人的資料即時同步</div></div>
+    <button class="sheet-close" onclick="closeAllSheets()">✕</button>
+  </div>
+  <div class="sheet-body" id="syncBody"></div>
+</div>
+
+<div class="confirm-backdrop" id="confirmBackdrop">
+  <div class="confirm-box">
+    <p id="confirmMsg"></p>
+    <div class="confirm-actions">
+      <button class="btn btn-ghost" onclick="confirmClose(false)">取消</button>
+      <button class="btn btn-primary" id="confirmOkBtn" onclick="confirmClose(true)" style="background:var(--danger);">確定</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script>
+/* =========================================================
+   同框日曆 — couple shift & date-availability calendar
+   Single-file app. No alert/confirm/prompt — custom UI only.
+   ========================================================= */
+
+/* ---------- Firebase (fill in your own project below) ---------- */
+const firebaseConfig = {
+  apiKey: "AIzaSyDUTAu1_Y1NrVaC2xH5WtEsp8i9iU6B4XA",
+  authDomain: "couple-calendar-2be71.firebaseapp.com",
+  projectId: "couple-calendar-2be71",
+  storageBucket: "couple-calendar-2be71.firebasestorage.app",
+  messagingSenderId: "70155925691",
+  appId: "1:70155925691:web:e698dae745734800d0119e"
+};
+let fbAvailable = false;
+let db = null;
+try{
+  if(typeof firebase !== 'undefined' && firebaseConfig.apiKey && firebaseConfig.apiKey.indexOf('YOUR_') !== 0){
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+    fbAvailable = true;
+  }
+}catch(e){ console.warn('Firebase init failed:', e); fbAvailable = false; }
+
+/* ---------- Constants ---------- */
+const LS_KEY = 'tongkuang_calendar_v1';
+// 16 色亮眼莫蘭迪色盤：比原版更清楚，但仍保留柔和、低刺眼的日曆視覺
+const SWATCHES = [
+  '#D96C75', // 亮玫瑰紅
+  '#E8897D', // 暖珊瑚
+  '#E6A15C', // 杏橘
+  '#D8B24D', // 明亮芥末
+  '#B7C86B', // 鼠尾草黃綠
+  '#7DBA8A', // 柔葉綠
+  '#58A99B', // 湖水綠
+  '#59AEC5', // 霧青藍
+  '#6AA4D8', // 明霧藍
+  '#6F84C7', // 柔靛藍
+  '#8B78C9', // 薰衣草紫
+  '#B46FB8', // 莫蘭迪紫粉
+  '#D36A9D', // 玫瑰粉紫
+  '#C77771', // 磚玫瑰
+  '#B49A68', // 奶茶金
+  '#7E929C'  // 亮石板灰藍
+];
+
+// 高相容 Emoji 分類：移除較容易空白的新 Emoji、組合 Emoji、膚色/性別組合。
+// 已移除「常用」「手勢」分類，新增「愛心」分類。
+const EMOJI_CATEGORIES = [
+  {id:'heart', label:'愛心', icon:'💖', emojis:['❤','❤️','♥️','♡','💕','💞','💓','💗','💖','💘','💝','💟','💔','❣️','💌','💋','💍','💑','💏','🌹','🎀','✨','⭐']},
+  {id:'face', label:'表情', icon:'😀', emojis:['😀','😃','😄','😁','😆','😅','😂','😊','😇','🙂','🙃','😉','😌','😍','😘','😗','😙','😚','😋','😛','😝','😜','😎','😏','😒','😞','😔','😟','😕','🙁','☹️','😣','😖','😫','😩','😢','😭','😤','😠','😡','😳','😱','😨','😰','😥','😓','😶','😐','😑','😬','🙄','😯','😦','😧','😮','😲','😴','😪','😵','😷','😈','👿','👻','💀','👽']},
+  {id:'people', label:'人物', icon:'👨', emojis:['👶','👦','👧','👨','👩','👴','👵','👮','👷','💂','👱','👲','👳','👸','👼','🎅','🙍','🙎','🙅','🙆','💁','🙋','🙇','💆','💇','🚶','🏃','💃','👯','👫','👬','👭','👪','👰','💑','💏']},
+  {id:'animals', label:'動物', icon:'🐻', emojis:['🐶','🐱','🐭','🐹','🐰','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🙈','🙉','🙊','🐔','🐧','🐦','🐤','🐣','🐥','🐺','🐗','🐴','🦄','🐝','🐛','🦋','🐌','🐞','🐜','🐢','🐍','🐙','🐟','🐠','🐡','🐬','🐳','🐋','🐊','🐆','🐅','🐃','🐂','🐄','🐪','🐫','🐘','🐐','🐏','🐑','🐎','🐖','🐕','🐩','🐈','🐇','🐀','🐁','🐾']},
+  {id:'nature', label:'自然', icon:'🌸', emojis:['🌸','🌹','🌺','🌻','🌼','🌷','💐','🌱','🌲','🌳','🌴','🌵','🌾','🌿','☘️','🍀','🍁','🍂','🍃','🍄','🌍','🌎','🌏','🌕','🌖','🌗','🌘','🌑','🌒','🌓','🌔','🌙','⭐','🌟','✨','⚡','☀️','☁️','⛅','☔','❄️','⛄','🔥','💧','🌊','🌈']},
+  {id:'food', label:'飲食', icon:'🍰', emojis:['🍏','🍎','🍐','🍊','🍋','🍌','🍉','🍇','🍓','🍒','🍑','🍍','🍅','🍆','🌽','🍄','🌰','🍞','🍖','🍗','🍔','🍟','🍕','🌭','🍱','🍘','🍙','🍚','🍛','🍜','🍝','🍠','🍢','🍣','🍤','🍥','🍡','🍦','🍧','🍨','🍩','🍪','🎂','🍰','🍫','🍬','🍭','🍮','🍯','☕','🍵','🍶','🍺','🍻','🍷','🍸','🍹','🍴']}
+];
+
+// 相容舊程式：預設新增成員時取第一個高相容 Emoji
+const AVATARS = EMOJI_CATEGORIES.reduce((all, cat) => all.concat(cat.emojis), []);
+let activeEmojiCategory = 'heart';
+const WEEKDAY_MS = 86400000;
+
+/* ---------- State ---------- */
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+
+function defaultState(){
+  return {
+    deviceId: uid(),
+    members: [
+      {id:'m1', name:'你', color:'#D96C75', avatar:'🌹'},
+      {id:'m2', name:'伴侶', color:'#58A99B', avatar:'🌷'}
+    ],
+    shiftTypes: [
+      {id:'s1', name:'白班', code:'日', start:'08:00', end:'16:00', isOff:false, color:'#4A6FA5'},
+      {id:'s2', name:'小夜', code:'小', start:'16:00', end:'24:00', isOff:false, color:'#7A5FB0'},
+      {id:'s3', name:'大夜', code:'大', start:'00:00', end:'08:00', isOff:false, color:'#8A8478'},
+      {id:'s4', name:'休假', code:'休', start:'', end:'', isOff:true, color:'#5B8C3E'},
+      {id:'s5', name:'特休', code:'特', start:'', end:'', isOff:true, color:'#D9A441'}
+    ],
+    schedule: {},
+    notePresets: [
+      {id:'n1', label:'看電影', color:'#7A5FB0'},
+      {id:'n2', label:'吃大餐', color:'#C4506B'},
+      {id:'n3', label:'小旅行', color:'#4A6FA5'},
+      {id:'n4', label:'看展覽', color:'#2E6F6B'},
+      {id:'n5', label:'運動', color:'#5B8C3E'},
+      {id:'n6', label:'吵架', color:'#8A8478'},
+      {id:'n7', label:'和好', color:'#D9A441'},
+      {id:'n8', label:'慶祝', color:'#B5473F'}
+    ],
+    anniversaries: [],
+    syncCode: ''
+  };
+}
+
+function loadState(){
+  let raw = null;
+  try{ raw = JSON.parse(localStorage.getItem(LS_KEY)); }catch(e){ raw = null; }
+  const def = defaultState();
+  if(!raw) return def;
+  const merged = Object.assign({}, def, raw, { deviceId: raw.deviceId || def.deviceId });
+  migrateLegacyNotes(merged);
+  migrateLegacyAnniversary(merged);
+  migrateUnsupportedAvatars(merged);
+  return merged;
+}
+function migrateLegacyNotes(s){
+  // older versions stored a single free-text `note` string per day; convert to the notes list
+  Object.keys(s.schedule || {}).forEach(function(ds){
+    const day = s.schedule[ds];
+    if(!day.notes) day.notes = [];
+    if(typeof day.note === 'string' && day.note.trim()){
+      day.notes.push({id: uid(), text: day.note.trim(), presetId: null, ts: Date.now()});
+    }
+    delete day.note;
+  });
+}
+function migrateLegacyAnniversary(s){
+  // older versions stored a single `anniversary` date + `coupleLabel`; convert to the anniversaries list
+  if(!s.anniversaries) s.anniversaries = [];
+  if(typeof s.anniversary === 'string' && s.anniversary && s.anniversaries.length === 0){
+    s.anniversaries.push({id: uid(), label: (s.coupleLabel && s.coupleLabel.trim()) || '在一起', date: s.anniversary, color: SWATCHES[0]});
+  }
+  delete s.anniversary;
+  delete s.coupleLabel;
+}
+
+function migrateUnsupportedAvatars(s){
+  // 若舊資料曾選到新版或組合 Emoji，改成高相容預設，避免顯示空白。
+  if(!s.members) return;
+  s.members.forEach(function(m){
+    if(!m.avatar || AVATARS.indexOf(m.avatar) === -1) m.avatar = AVATARS[0];
+  });
+}
+
+let state = loadState();
+let locked = false;
+let syncTimer = null;
+let syncUnsub = null;
+let confirmCallback = null;
+
+const today = new Date();
+let view = { year: today.getFullYear(), month: today.getMonth() };
+let openDayStr = null;
+
+function saveState(pushRemote){
+  localStorage.setItem(LS_KEY, JSON.stringify(state));
+  if(pushRemote !== false) scheduleCloudPush();
+}
+
+/* ---------- Date helpers ---------- */
+function pad(n){ return n < 10 ? '0'+n : ''+n; }
+function fmtDate(y,m,d){ return y + '-' + pad(m+1) + '-' + pad(d); }
+function todayStr(){ return fmtDate(today.getFullYear(), today.getMonth(), today.getDate()); }
+function esc(str){
+  return (str||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function timeToMin(t){ if(!t) return null; const parts = t.split(':').map(Number); return parts[0]*60+parts[1]; }
+function minToLabel(min){
+  if(min === 1440) return '24:00';
+  const h = Math.floor(min/60), m = min%60;
+  return pad(h)+':'+pad(m);
+}
+
+function buildMonthMatrix(year, month){
+  const firstOfMonth = new Date(year, month, 1);
+  let startOffset = firstOfMonth.getDay() - 1; // Monday-start
+  if(startOffset < 0) startOffset = 6;
+  const gridStart = new Date(year, month, 1 - startOffset);
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+  const cells = [];
+  for(let i=0;i<totalCells;i++){
+    const d = new Date(gridStart.getTime() + i*WEEKDAY_MS);
+    cells.push(d);
+  }
+  return cells;
+}
+
+/* ---------- Data access ---------- */
+function ensureDay(dateStr){
+  if(!state.schedule[dateStr]) state.schedule[dateStr] = { notes:[] };
+  if(!state.schedule[dateStr].notes) state.schedule[dateStr].notes = [];
+  state.members.forEach(m => {
+    if(!state.schedule[dateStr][m.id]) state.schedule[dateStr][m.id] = { shiftId:null, slots:[] };
+  });
+  return state.schedule[dateStr];
+}
+function shiftById(id){ return state.shiftTypes.find(s => s.id === id) || null; }
+function memberById(id){ return state.members.find(m => m.id === id) || null; }
+function presetById(id){ return state.notePresets.find(p => p.id === id) || null; }
+function anniversaryById(id){ return state.anniversaries.find(a => a.id === id) || null; }
+function anniversariesOnDate(d){
+  if(!state.anniversaries || !state.anniversaries.length) return [];
+  return state.anniversaries.filter(a => {
+    const start = new Date(a.date + 'T00:00:00');
+    return d >= start && d.getMonth() === start.getMonth() && d.getDate() === start.getDate();
+  });
+}
+
+/* ---------- Mutual availability ---------- */
+function memberFreeWindows(dateStr, memberId){
+  const day = state.schedule[dateStr];
+  const entry = day ? day[memberId] : null;
+  if(!entry || (!entry.shiftId && (!entry.slots || entry.slots.length===0))) return null; // unset
+  const shift = shiftById(entry.shiftId);
+  if(shift && shift.isOff) return [{start:0, end:1440}];
+  if(entry.slots && entry.slots.length){
+    return entry.slots.map(s => ({start:timeToMin(s.start), end:timeToMin(s.end)})).filter(w => w.end > w.start);
+  }
+  return []; // has a working shift, no free slots declared -> treated as unavailable
+}
+function intersectWindows(a, b){
+  const out = [];
+  a.forEach(wa => {
+    b.forEach(wb => {
+      const s = Math.max(wa.start, wb.start), e = Math.min(wa.end, wb.end);
+      if(e > s) out.push({start:s, end:e});
+    });
+  });
+  return out;
+}
+function computeMutual(dateStr){
+  if(state.members.length < 2) return {status:'unknown', windows:[]};
+  const lists = state.members.map(m => memberFreeWindows(dateStr, m.id));
+  if(lists.some(l => l === null)) return {status:'unknown', windows:[]};
+  let acc = lists[0];
+  for(let i=1;i<lists.length;i++) acc = intersectWindows(acc, lists[i]);
+  if(acc.length === 0) return {status:'none', windows:[]};
+  const isFull = acc.length===1 && acc[0].start===0 && acc[0].end===1440;
+  return {status: isFull ? 'fullday' : 'partial', windows: acc};
+}
+
+/* ---------- Toast ---------- */
+function toast(msg){
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  c.appendChild(t);
+  requestAnimationFrame(() => t.classList.add('show'));
+  setTimeout(() => {
+    t.classList.remove('show');
+    setTimeout(() => t.remove(), 250);
+  }, 2200);
+}
+
+/* ---------- Custom confirm ---------- */
+function showConfirm(msg, onYes){
+  document.getElementById('confirmMsg').textContent = msg;
+  document.getElementById('confirmBackdrop').classList.add('show');
+  confirmCallback = onYes;
+}
+function confirmClose(yes){
+  document.getElementById('confirmBackdrop').classList.remove('show');
+  if(yes && confirmCallback) confirmCallback();
+  confirmCallback = null;
+}
+
+/* ---------- Lock ---------- */
+function toggleLock(){
+  locked = !locked;
+  const btn = document.getElementById('lockBtn');
+  btn.textContent = locked ? '🔒' : '🔓';
+  btn.classList.toggle('locked', locked);
+  document.getElementById('lockLabel').textContent = locked ? '已鎖定' : '鎖定班表';
+  toast(locked ? '已鎖定，避免誤觸' : '已解鎖，可以編輯了');
+}
+
+/* ---------- Rendering: header / anniversaries ---------- */
+function renderAnniversaryStrip(){
+  const strip = document.getElementById('annivStrip');
+  if(!state.anniversaries || state.anniversaries.length === 0){
+    strip.classList.remove('show');
+    strip.innerHTML = '';
+    return;
+  }
+  const now = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  let html = '';
+  state.anniversaries.forEach(a => {
+    const start = new Date(a.date + 'T00:00:00');
+    let daysSince = null;
+    if(start <= now) daysSince = Math.floor((now - start) / WEEKDAY_MS) + 1;
+    let next = new Date(now.getFullYear(), start.getMonth(), start.getDate());
+    if(next < now) next = new Date(now.getFullYear()+1, start.getMonth(), start.getDate());
+    const untilNext = Math.round((next - now) / WEEKDAY_MS);
+    let text;
+    if(untilNext === 0){
+      text = '🎉 今天是<b>' + esc(a.label) + '</b>！';
+    } else if(daysSince !== null){
+      text = '💌 ' + esc(a.label) + ' 第<b>' + daysSince + '</b>天．還有<b>' + untilNext + '</b>天';
+    } else {
+      text = '💌 ' + esc(a.label) + ' 還有<b>' + untilNext + '</b>天';
+    }
+    html += '<div class="anniv-chip" style="border-color:' + a.color + '55;">' + text + '</div>';
+  });
+  html += '<div class="anniv-chip manage" onclick="openSheet(\'member\')">✎ 管理</div>';
+  strip.innerHTML = html;
+  strip.classList.add('show');
+}
+
+/* ---------- Rendering: month nav & summary ---------- */
+const MONTH_NAMES = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+function renderMonthNav(){
+  document.getElementById('yrLabel').textContent = view.year + '年';
+  document.getElementById('moLabel').textContent = MONTH_NAMES[view.month];
+}
+function changeMonth(delta){
+  let m = view.month + delta, y = view.year;
+  if(m < 0){ m = 11; y--; } else if(m > 11){ m = 0; y++; }
+  view = {year:y, month:m};
+  renderAll();
+}
+function goToday(){
+  view = {year: today.getFullYear(), month: today.getMonth()};
+  renderAll();
+}
+
+function monthDateStrings(){
+  const days = new Date(view.year, view.month+1, 0).getDate();
+  const arr = [];
+  for(let d=1; d<=days; d++) arr.push(fmtDate(view.year, view.month, d));
+  return arr;
+}
+
+function renderSummary(){
+  const dates = monthDateStrings();
+  let mutualCount = 0;
+  dates.forEach(ds => { const r = computeMutual(ds); if(r.status==='fullday' || r.status==='partial') mutualCount++; });
+  let html = '';
+  state.members.forEach(m => {
+    let offCount = 0;
+    dates.forEach(ds => {
+      const day = state.schedule[ds];
+      const entry = day ? day[m.id] : null;
+      const shift = entry ? shiftById(entry.shiftId) : null;
+      if(shift && shift.isOff) offCount++;
+    });
+    html += '<div class="summary-card">' +
+      '<div class="top"><span class="swatch" style="background:'+m.color+'"></span>'+esc(m.name)+'</div>' +
+      '<div class="num">'+offCount+'<span>天休假</span></div></div>';
+  });
+  html += '<div class="summary-card mutual"><div class="top">💕 兜可約會</div><div class="num">'+mutualCount+'<span>天</span></div></div>';
+  document.getElementById('summaryRow').innerHTML = html;
+}
+
+/* ---------- Rendering: calendar grid ---------- */
+function renderGrid(){
+  const cells = buildMonthMatrix(view.year, view.month);
+  const tStr = todayStr();
+  let html = '';
+  cells.forEach(d => {
+    const ds = fmtDate(d.getFullYear(), d.getMonth(), d.getDate());
+    const outside = d.getMonth() !== view.month;
+    const mutual = computeMutual(ds);
+    const isMutual = mutual.status === 'fullday' || mutual.status === 'partial';
+    const annivHere = anniversariesOnDate(d);
+    let cls = 'cal-cell';
+    if(outside) cls += ' outside';
+    if(ds === tStr) cls += ' today';
+    if(isMutual) cls += ' mutual' + (mutual.status==='fullday' ? ' fullday' : '');
+    if(annivHere.length) cls += ' anniv-day';
+
+    let chips = '';
+    state.members.forEach(m => {
+      const day = state.schedule[ds];
+      const entry = day ? day[m.id] : null;
+      const shift = entry ? shiftById(entry.shiftId) : null;
+      if(!shift){
+        chips += '<div class="chip empty"><span class="av">'+esc(m.avatar)+'</span>－</div>';
+      } else {
+        chips += '<div class="chip'+(shift.isOff?' off':'')+'" style="background:'+m.color+'22; color:'+m.color+'">' +
+          '<span class="av">'+esc(m.avatar)+'</span>'+esc(shift.code)+'</div>';
+      }
+    });
+
+    const hasNotes = !!(state.schedule[ds] && state.schedule[ds].notes && state.schedule[ds].notes.length);
+    html += '<div class="'+cls+'" onclick="openDaySheet(\''+ds+'\')">' +
+      '<div class="cell-date">'+d.getDate()+'</div>' +
+      (isMutual ? '<div class="mutual-glyph">'+(mutual.status==='fullday'?'💕':'✨')+'</div>' : '') +
+      (annivHere.length ? '<div class="anniv-flag">💌</div>' : '') +
+      '<div class="cell-chips">'+chips+'</div>' +
+      (hasNotes ? '<div class="note-dot">📌</div>' : '') +
+      '</div>';
+  });
+  document.getElementById('calGrid').innerHTML = html;
+}
+
+/* ---------- Rendering: month overview ---------- */
+function renderOverview(){
+  const dates = monthDateStrings();
+  let html = '<h2>🎀 本月休假總覽</h2>';
+  state.members.forEach(m => {
+    const offDays = [];
+    dates.forEach(ds => {
+      const day = state.schedule[ds];
+      const entry = day ? day[m.id] : null;
+      const shift = entry ? shiftById(entry.shiftId) : null;
+      if(shift && shift.isOff) offDays.push(Number(ds.slice(-2)));
+    });
+    html += '<div class="ov-member"><div class="ov-member-head">' +
+      '<span class="swatch" style="background:'+m.color+'"></span>' + esc(m.name) +
+      '<span class="cnt">共 '+offDays.length+' 天</span></div>';
+    html += offDays.length
+      ? '<div class="ov-days">' + offDays.map(d => '<div class="ov-day">'+d+'</div>').join('') + '</div>'
+      : '<div class="ov-empty">這個月還沒有排休假</div>';
+    html += '</div>';
+  });
+  html += '<div class="ov-divider"></div>';
+  const mutualDays = [];
+  dates.forEach(ds => { const r = computeMutual(ds); if(r.status==='fullday' || r.status==='partial') mutualDays.push(Number(ds.slice(-2))); });
+  html += '<div class="ov-member"><div class="ov-member-head">💕 可兜在一起約會日<span class="cnt">共 '+mutualDays.length+' 天</span></div>';
+  html += mutualDays.length
+    ? '<div class="ov-days">' + mutualDays.map(d => '<div class="ov-day gold" onclick="openDaySheet(\''+fmtDate(view.year,view.month,d)+'\')">'+d+'</div>').join('') + '</div>'
+    : '<div class="ov-empty">目前還沒有兩人都有空的日子，去排班表或新增可約會時段試試</div>';
+  html += '</div>';
+  document.getElementById('overview').innerHTML = html;
+}
+
+/* ---------- Day detail sheet ---------- */
+function weekdayLabel(d){ return ['日','一','二','三','四','五','六'][d.getDay()]; }
+
+function openDaySheet(dateStr){
+  openDayStr = dateStr;
+  const d = new Date(dateStr + 'T00:00:00');
+  document.getElementById('dayTitle').textContent = (d.getMonth()+1) + '月' + d.getDate() + '日';
+  document.getElementById('daySub').textContent = '星期' + weekdayLabel(d) + (dateStr===todayStr() ? '　·　今天' : '');
+  renderDayBody();
+  openSheet('day');
+}
+
+function renderDayBody(){
+  const ds = openDayStr;
+  const day = state.schedule[ds] || {notes:[]};
+  let html = '';
+
+  const annivHere = anniversariesOnDate(new Date(ds+'T00:00:00'));
+  if(annivHere.length){
+    html += '<div class="mutual-box fullday">💌 今天是 ' + annivHere.map(a => '<b>'+esc(a.label)+'</b>').join('．') + '</div>';
+  }
+
+  state.members.forEach(m => {
+    const entry = (state.schedule[ds] && state.schedule[ds][m.id]) || {shiftId:null, slots:[]};
+    const curShift = shiftById(entry.shiftId);
+
+    html += '<div class="member-block">';
+    html += '<div class="member-block-head"><span class="av" style="background:'+m.color+'">'+esc(m.avatar)+'</span>'+esc(m.name)+'</div>';
+
+    html += '<div class="field-label">班別</div><div class="pill-row">';
+    html += '<button class="pill clear'+(!entry.shiftId?' selected':'')+'"' + (!entry.shiftId?' style="background:'+m.color+';color:#fff"':'') + (locked?' disabled':'') + ' onclick="setShift(\''+m.id+'\',null)">未排班</button>';
+    state.shiftTypes.forEach(s => {
+      const sel = entry.shiftId === s.id;
+      html += '<button class="pill'+(sel?' selected':'')+'"'+(sel?' style="background:'+m.color+'"':'')+(locked?' disabled':'')+' onclick="setShift(\''+m.id+'\',\''+s.id+'\')">'+esc(s.name)+'</button>';
+    });
+    html += '</div>';
+    if(curShift){
+      html += '<div class="shift-caption">' + (curShift.isOff ? '整天休假' : curShift.start+' – '+curShift.end) + '</div>';
+    }
+
+    html += '<div class="field-label">可約會時段（例如下班後想見面的時間）</div>';
+    html += '<div class="slot-list">';
+    (entry.slots||[]).forEach((s, i) => {
+      html += '<div class="slot-chip">'+s.start+'–'+s.end+(locked?'':'<button onclick="removeSlot(\''+m.id+'\','+i+')">✕</button>')+'</div>';
+    });
+    html += '</div>';
+    if(!locked){
+      html += '<div class="slot-add-row">' +
+        '<input type="time" class="time-input" id="slotStart_'+m.id+'" value="19:00">' +
+        '<span>–</span>' +
+        '<input type="time" class="time-input" id="slotEnd_'+m.id+'" value="21:00">' +
+        '<button class="add-slot-btn" onclick="addSlot(\''+m.id+'\')">新增</button>' +
+        '</div>';
+    }
+    html += '</div>';
+  });
+
+  const mutual = computeMutual(ds);
+  let mbox = '';
+  if(mutual.status === 'fullday') mbox = '💕 這天兩人都休假，整天都有空約會！';
+  else if(mutual.status === 'partial') mbox = '✨ 兩人都有空的時段：' + mutual.windows.map(w => '<span class="win">'+minToLabel(w.start)+'–'+minToLabel(w.end)+'</span>').join('');
+  else if(mutual.status === 'none') mbox = '目前沒有重疊的時間，試著新增可約會時段看看';
+  else mbox = '還有人尚未安排這天的班別，安排好之後就能看到兩人是否都有空';
+  html += '<div class="mutual-box '+mutual.status+'">'+mbox+'</div>';
+
+  html += '<div class="field-label">記事</div>';
+  html += '<div class="slot-list">';
+  (day.notes||[]).forEach(n => {
+    html += '<div class="slot-chip">'+esc(n.text)+(locked?'':'<button onclick="removeNoteEntry(\''+ds+'\',\''+n.id+'\')">✕</button>')+'</div>';
+  });
+  if(!day.notes || day.notes.length===0) html += '<div class="ov-empty">還沒有記事，點下面的常用項目或輸入自訂內容</div>';
+  html += '</div>';
+  if(!locked){
+    html += '<div class="pill-row">';
+    state.notePresets.forEach(p => {
+      html += '<button class="pill" style="border-color:'+p.color+'55; color:'+p.color+'" onclick="addPresetNote(\''+ds+'\',\''+p.id+'\')">'+esc(p.label)+'</button>';
+    });
+    html += '</div>';
+    html += '<div class="slot-add-row">' +
+      '<input type="text" class="note-input" id="noteCustomInput" placeholder="輸入自訂記事..." style="flex:1;">' +
+      '<button class="add-slot-btn" onclick="addCustomNote()">新增</button>' +
+      '</div>';
+  }
+
+  if(!locked){
+    html += '<button class="day-delete" onclick="deleteDayConfirm()">清除這天的所有資料</button>';
+  }
+
+  document.getElementById('dayBody').innerHTML = html;
+}
+
+function setShift(memberId, shiftId){
+  if(locked) return;
+  const day = ensureDay(openDayStr);
+  day[memberId].shiftId = shiftId;
+  saveState();
+  renderDayBody(); renderGrid(); renderSummary(); renderOverview();
+}
+function addSlot(memberId){
+  if(locked) return;
+  const startEl = document.getElementById('slotStart_'+memberId);
+  const endEl = document.getElementById('slotEnd_'+memberId);
+  const start = startEl.value, end = endEl.value;
+  if(!start || !end || timeToMin(end) <= timeToMin(start)){
+    toast('結束時間要晚於開始時間喔');
+    return;
+  }
+  const day = ensureDay(openDayStr);
+  day[memberId].slots.push({start:start, end:end});
+  saveState();
+  renderDayBody(); renderGrid(); renderSummary(); renderOverview();
+  toast('已新增可約會時段');
+}
+function removeSlot(memberId, idx){
+  if(locked) return;
+  const day = ensureDay(openDayStr);
+  day[memberId].slots.splice(idx,1);
+  saveState();
+  renderDayBody(); renderGrid(); renderSummary(); renderOverview();
+}
+function addPresetNote(dateStr, presetId){
+  if(locked) return;
+  const preset = presetById(presetId);
+  if(!preset) return;
+  const day = ensureDay(dateStr);
+  day.notes.push({id:uid(), text:preset.label, presetId:preset.id, ts:Date.now()});
+  saveState();
+  renderDayBody(); renderGrid();
+  toast('已新增記事');
+}
+function addCustomNote(){
+  if(locked) return;
+  const input = document.getElementById('noteCustomInput');
+  const text = input.value.trim();
+  if(!text){ toast('請輸入內容'); return; }
+  const day = ensureDay(openDayStr);
+  day.notes.push({id:uid(), text:text, presetId:null, ts:Date.now()});
+  saveState();
+  renderDayBody(); renderGrid();
+  toast('已新增記事');
+}
+function removeNoteEntry(dateStr, entryId){
+  if(locked) return;
+  const day = ensureDay(dateStr);
+  day.notes = day.notes.filter(n => n.id !== entryId);
+  saveState();
+  renderDayBody(); renderGrid();
+}
+function deleteDayConfirm(){
+  showConfirm('確定要清除這天的所有班別、時段與備註嗎？', () => {
+    delete state.schedule[openDayStr];
+    saveState();
+    renderDayBody(); renderGrid(); renderSummary(); renderOverview();
+    toast('已清除這天的資料');
+  });
+}
+
+/* ---------- Shift settings ---------- */
+let editingShiftId; // undefined = form closed, null = new, id = editing
+function renderShiftBody(){
+  let html = '<div id="shiftFormZone"></div>';
+  state.shiftTypes.forEach(s => {
+    html += '<div class="settings-row">' +
+      '<span class="swatch-dot" style="background:'+s.color+'"></span>' +
+      '<div class="info"><div class="name">'+esc(s.name)+'　<span style="color:var(--ink-soft);font-weight:500;">['+esc(s.code)+']</span></div>' +
+      '<div class="meta">'+(s.isOff ? '整天休假' : (s.start+' – '+s.end))+'</div></div>' +
+      '<div class="row-actions">' +
+      '<button class="row-icon-btn" onclick="editShift(\''+s.id+'\')">✎</button>' +
+      '<button class="row-icon-btn" onclick="deleteShift(\''+s.id+'\')">🗑</button>' +
+      '</div></div>';
+  });
+  html += '<button class="add-new-row" onclick="editShift(null)">＋ 新增班別</button>';
+  document.getElementById('shiftBody').innerHTML = html;
+  renderShiftForm();
+}
+function editShift(id){
+  editingShiftId = id;
+  renderShiftForm();
+}
+function renderShiftForm(){
+  const zone = document.getElementById('shiftFormZone');
+  if(!zone) return;
+  if(editingShiftId === undefined){ zone.innerHTML=''; return; }
+  const isNew = editingShiftId === null;
+  const s = isNew ? {name:'', code:'', start:'08:00', end:'16:00', isOff:false, color:SWATCHES[0]} : shiftById(editingShiftId);
+  if(!s){ zone.innerHTML=''; return; }
+  let html = '<div class="form-card">';
+  html += '<div class="form-row"><label>班別名稱</label><input type="text" id="sfName" maxlength="8" value="'+esc(s.name)+'" placeholder="例如：白班"></div>';
+  html += '<div class="form-row"><label>代碼（顯示在日曆格子上，1–2字）</label><input type="text" id="sfCode" maxlength="2" value="'+esc(s.code)+'" placeholder="例如：日"></div>';
+  html += '<div class="form-row"><div class="toggle-row"><span>整天休假（不需上下班時間）</span><button type="button" class="switch'+(s.isOff?' on':'')+'" id="sfOffToggle" onclick="this.classList.toggle(\'on\'); document.getElementById(\'sfTimeRow\').style.display = this.classList.contains(\'on\') ? \'none\' : \'flex\';"></button></div></div>';
+  html += '<div class="form-row form-row-inline" id="sfTimeRow" style="display:'+(s.isOff?'none':'flex')+'">' +
+    '<div><label>上班時間</label><input type="time" id="sfStart" value="'+(s.start||'08:00')+'"></div>' +
+    '<div><label>下班時間</label><input type="time" id="sfEnd" value="'+(s.end||'16:00')+'"></div></div>';
+  html += '<div class="form-row"><label>顏色</label><div class="swatch-picker" id="sfSwatch">' +
+    SWATCHES.map(c => '<div class="swatch-opt'+(c===s.color?' picked':'')+'" style="background:'+c+'" onclick="pickSwatch(this,\''+c+'\')"></div>').join('') + '</div></div>';
+  html += '<div class="form-actions"><button class="btn btn-ghost" onclick="editingShiftId=undefined; renderShiftForm();">取消</button><button class="btn btn-primary" onclick="saveShift('+ (isNew?'true':'false') +')">儲存</button></div>';
+  html += '</div>';
+  zone.innerHTML = html;
+  zone.dataset.color = s.color;
+}
+function pickSwatch(el, color){
+  document.querySelectorAll('#sfSwatch .swatch-opt').forEach(e => e.classList.remove('picked'));
+  el.classList.add('picked');
+  document.getElementById('shiftFormZone').dataset.color = color;
+}
+function saveShift(isNew){
+  const name = document.getElementById('sfName').value.trim();
+  const code = document.getElementById('sfCode').value.trim();
+  if(!name || !code){ toast('請輸入班別名稱與代碼'); return; }
+  const isOff = document.getElementById('sfOffToggle').classList.contains('on');
+  const start = document.getElementById('sfStart').value;
+  const end = document.getElementById('sfEnd').value;
+  const color = document.getElementById('shiftFormZone').dataset.color || SWATCHES[0];
+  if(isNew){
+    state.shiftTypes.push({id:uid(), name:name, code:code, isOff:isOff, start: isOff?'':start, end: isOff?'':end, color:color});
+  } else {
+    const s = shiftById(editingShiftId);
+    Object.assign(s, {name:name, code:code, isOff:isOff, start: isOff?'':start, end: isOff?'':end, color:color});
+  }
+  editingShiftId = undefined;
+  saveState();
+  renderShiftBody(); renderGrid(); renderSummary(); renderOverview();
+  toast('已儲存班別');
+}
+function deleteShift(id){
+  showConfirm('確定要刪除這個班別嗎？已使用此班別的日期會改為未排班。', () => {
+    state.shiftTypes = state.shiftTypes.filter(s => s.id !== id);
+    saveState();
+    renderShiftBody(); renderGrid(); renderSummary(); renderOverview();
+    toast('已刪除班別');
+  });
+}
+
+/* ---------- Member settings ---------- */
+let editingMemberId; // undefined = form closed
+function renderMemberBody(){
+  let html = '<div id="memberFormZone"></div>';
+  state.members.forEach(m => {
+    html += '<div class="settings-row">' +
+      '<span class="swatch-dot" style="background:'+m.color+'"></span>' +
+      '<div class="info"><div class="name">'+esc(m.avatar)+' '+esc(m.name)+'</div></div>' +
+      '<div class="row-actions">' +
+      '<button class="row-icon-btn" onclick="editMember(\''+m.id+'\')">✎</button>' +
+      '<button class="row-icon-btn" onclick="deleteMember(\''+m.id+'\')">🗑</button>' +
+      '</div></div>';
+  });
+  html += '<button class="add-new-row" onclick="editMember(null)">＋ 新增成員</button>';
+  html += '<div class="ov-divider"></div>';
+  html += '<div class="field-label">紀念日</div>';
+  html += '<div id="annivFormZone"></div>';
+  state.anniversaries.forEach(a => {
+    html += '<div class="settings-row">' +
+      '<span class="swatch-dot" style="background:'+a.color+'"></span>' +
+      '<div class="info"><div class="name">'+esc(a.label)+'</div><div class="meta">'+esc(a.date).replace(/-/g,'/')+'</div></div>' +
+      '<div class="row-actions">' +
+      '<button class="row-icon-btn" onclick="editAnniversary(\''+a.id+'\')">✎</button>' +
+      '<button class="row-icon-btn" onclick="deleteAnniversary(\''+a.id+'\')">🗑</button>' +
+      '</div></div>';
+  });
+  html += '<button class="add-new-row" onclick="editAnniversary(null)">＋ 新增紀念日</button>';
+  document.getElementById('memberBody').innerHTML = html;
+  renderMemberForm();
+  renderAnniversaryForm();
+}
+function editMember(id){ editingMemberId = id; renderMemberForm(); }
+function renderMemberForm(){
+  const zone = document.getElementById('memberFormZone');
+  if(!zone) return;
+  if(editingMemberId === undefined){ zone.innerHTML=''; return; }
+  const isNew = editingMemberId === null;
+  const m = isNew ? {name:'', color:SWATCHES[Math.floor(Math.random()*SWATCHES.length)], avatar:AVATARS[0]} : memberById(editingMemberId);
+  if(!m){ zone.innerHTML=''; return; }
+  const selectedCat = EMOJI_CATEGORIES.find(cat => cat.emojis.indexOf(m.avatar) !== -1);
+  activeEmojiCategory = selectedCat ? selectedCat.id : 'heart';
+  let html = '<div class="form-card">';
+  html += '<div class="form-row"><label>名稱</label><input type="text" id="mfName" maxlength="8" value="'+esc(m.name)+'"></div>';
+  html += '<div class="form-row"><label>顏色</label><div class="swatch-picker" id="mfSwatch">' +
+    SWATCHES.map(c => '<div class="swatch-opt'+(c===m.color?' picked':'')+'" style="background:'+c+'" onclick="pickMemberSwatch(this,\''+c+'\')"></div>').join('') + '</div></div>';
+  html += '<div class="form-row"><label>頭像 Emoji</label><div class="emoji-picker" id="mfEmojiPicker">' +
+    '<div class="emoji-tabs" id="mfEmojiTabs">' + EMOJI_CATEGORIES.map(cat =>
+      '<button type="button" class="emoji-tab'+(cat.id===activeEmojiCategory?' active':'')+'" onclick="switchEmojiCategory(\''+cat.id+'\')">'+cat.icon+' '+cat.label+'</button>'
+    ).join('') + '</div>' +
+    '<div class="emoji-toolbar"><div class="emoji-current" id="mfEmojiCurrent">'+esc(m.avatar)+'</div><div class="emoji-hint">先選分類，再點選喜歡的 Emoji。<br>目前頭像會保留到按下「儲存」。</div></div>' +
+    '<div class="avatar-picker" id="mfAvatar"></div></div></div>';
+  html += '<div class="form-actions"><button class="btn btn-ghost" onclick="editingMemberId=undefined; renderMemberForm();">取消</button><button class="btn btn-primary" onclick="saveMember('+ (isNew?'true':'false') +')">儲存</button></div>';
+  html += '</div>';
+  zone.innerHTML = html;
+  zone.dataset.color = m.color;
+  zone.dataset.avatar = m.avatar;
+  renderEmojiCategory();
+}
+function switchEmojiCategory(categoryId){
+  activeEmojiCategory = categoryId;
+  document.querySelectorAll('#mfEmojiTabs .emoji-tab').forEach(btn => btn.classList.remove('active'));
+  const catIndex = EMOJI_CATEGORIES.findIndex(c => c.id === categoryId);
+  const tabs = document.querySelectorAll('#mfEmojiTabs .emoji-tab');
+  if(catIndex >= 0 && tabs[catIndex]) tabs[catIndex].classList.add('active');
+  renderEmojiCategory();
+}
+function renderEmojiCategory(){
+  const picker = document.getElementById('mfAvatar');
+  const zone = document.getElementById('memberFormZone');
+  if(!picker || !zone) return;
+  const cat = EMOJI_CATEGORIES.find(c => c.id === activeEmojiCategory) || EMOJI_CATEGORIES[0];
+  const selected = zone.dataset.avatar || '';
+  picker.innerHTML = cat.emojis.map(a =>
+    '<button type="button" class="avatar-opt'+(a===selected?' picked':'')+'" onclick="pickMemberAvatar(this, '+JSON.stringify(a).replace(/"/g,'&quot;')+')" title="'+a+'">'+a+'</button>'
+  ).join('');
+}
+function pickMemberSwatch(el,color){
+  document.querySelectorAll('#mfSwatch .swatch-opt').forEach(e=>e.classList.remove('picked'));
+  el.classList.add('picked');
+  document.getElementById('memberFormZone').dataset.color = color;
+}
+function pickMemberAvatar(el,av){
+  document.querySelectorAll('#mfAvatar .avatar-opt').forEach(e=>e.classList.remove('picked'));
+  el.classList.add('picked');
+  const zone = document.getElementById('memberFormZone');
+  zone.dataset.avatar = av;
+  const preview = document.getElementById('mfEmojiCurrent');
+  if(preview) preview.textContent = av;
+}
+function saveMember(isNew){
+  const name = document.getElementById('mfName').value.trim();
+  if(!name){ toast('請輸入名稱'); return; }
+  const zone = document.getElementById('memberFormZone');
+  const color = zone.dataset.color, avatar = zone.dataset.avatar;
+  if(isNew){
+    state.members.push({id:uid(), name:name, color:color, avatar:avatar});
+  } else {
+    Object.assign(memberById(editingMemberId), {name:name, color:color, avatar:avatar});
+  }
+  editingMemberId = undefined;
+  saveState();
+  renderMemberBody(); renderGrid(); renderSummary(); renderOverview();
+  toast('已儲存');
+}
+function deleteMember(id){
+  if(state.members.length <= 1){ toast('至少需要保留一位成員'); return; }
+  showConfirm('確定要刪除這位成員嗎？此人在每天的排班資料也會一併移除。', () => {
+    state.members = state.members.filter(m => m.id !== id);
+    Object.keys(state.schedule).forEach(ds => { delete state.schedule[ds][id]; });
+    saveState();
+    renderMemberBody(); renderGrid(); renderSummary(); renderOverview();
+    toast('已刪除成員');
+  });
+}
+let editingAnniversaryId; // undefined = form closed
+function editAnniversary(id){ editingAnniversaryId = id; renderAnniversaryForm(); }
+function renderAnniversaryForm(){
+  const zone = document.getElementById('annivFormZone');
+  if(!zone) return;
+  if(editingAnniversaryId === undefined){ zone.innerHTML=''; return; }
+  const isNew = editingAnniversaryId === null;
+  const a = isNew ? {label:'', date: todayStr(), color: SWATCHES[Math.floor(Math.random()*SWATCHES.length)]} : anniversaryById(editingAnniversaryId);
+  if(!a){ zone.innerHTML=''; return; }
+  let html = '<div class="form-card">';
+  html += '<div class="form-row"><label>名稱</label><input type="text" id="anLabel" maxlength="10" value="'+esc(a.label)+'" placeholder="例如：在一起"></div>';
+  html += '<div class="form-row"><label>日期</label><input type="date" id="anDate" value="'+esc(a.date)+'"></div>';
+  html += '<div class="form-row"><label>顏色</label><div class="swatch-picker" id="anSwatch">' +
+    SWATCHES.map(c => '<div class="swatch-opt'+(c===a.color?' picked':'')+'" style="background:'+c+'" onclick="pickAnnivSwatch(this,\''+c+'\')"></div>').join('') + '</div></div>';
+  html += '<div class="form-actions"><button class="btn btn-ghost" onclick="editingAnniversaryId=undefined; renderAnniversaryForm();">取消</button><button class="btn btn-primary" onclick="saveAnniversaryEntry('+(isNew?'true':'false')+')">儲存</button></div>';
+  html += '</div>';
+  zone.innerHTML = html;
+  zone.dataset.color = a.color;
+}
+function pickAnnivSwatch(el,color){
+  document.querySelectorAll('#anSwatch .swatch-opt').forEach(e=>e.classList.remove('picked'));
+  el.classList.add('picked');
+  document.getElementById('annivFormZone').dataset.color = color;
+}
+function saveAnniversaryEntry(isNew){
+  const label = document.getElementById('anLabel').value.trim();
+  const date = document.getElementById('anDate').value;
+  if(!label || !date){ toast('請輸入名稱與日期'); return; }
+  const color = document.getElementById('annivFormZone').dataset.color || SWATCHES[0];
+  if(isNew){
+    state.anniversaries.push({id:uid(), label:label, date:date, color:color});
+  } else {
+    Object.assign(anniversaryById(editingAnniversaryId), {label:label, date:date, color:color});
+  }
+  editingAnniversaryId = undefined;
+  saveState();
+  renderMemberBody(); renderAnniversaryStrip(); renderGrid();
+  toast('已儲存紀念日');
+}
+function deleteAnniversary(id){
+  showConfirm('確定要刪除這個紀念日嗎？', () => {
+    state.anniversaries = state.anniversaries.filter(a => a.id !== id);
+    saveState();
+    renderMemberBody(); renderAnniversaryStrip(); renderGrid();
+    toast('已刪除紀念日');
+  });
+}
+
+/* ---------- Note presets: settings, search & stats ---------- */
+let editingNotePresetId; // undefined = form closed
+function renderNoteBody(){
+  let html = '<div class="field-label">常用記事設定</div>';
+  html += '<div id="notePresetFormZone"></div>';
+  state.notePresets.forEach(p => {
+    html += '<div class="settings-row">' +
+      '<span class="swatch-dot" style="background:'+p.color+'"></span>' +
+      '<div class="info"><div class="name">'+esc(p.label)+'</div></div>' +
+      '<div class="row-actions">' +
+      '<button class="row-icon-btn" onclick="editNotePreset(\''+p.id+'\')">✎</button>' +
+      '<button class="row-icon-btn" onclick="deleteNotePreset(\''+p.id+'\')">🗑</button>' +
+      '</div></div>';
+  });
+  html += '<button class="add-new-row" onclick="editNotePreset(null)">＋ 新增常用記事</button>';
+  html += '<div class="ov-divider"></div>';
+  html += '<div class="field-label">搜尋記事</div>';
+  html += '<input type="text" class="note-input" style="width:100%;" id="noteSearchInput" placeholder="輸入關鍵字搜尋..." oninput="renderNoteSearchResults()">';
+  html += '<div id="noteSearchResults" style="margin-top:8px;"></div>';
+  html += '<div class="ov-divider"></div>';
+  html += '<div class="field-label">記事統計（'+MONTH_NAMES[view.month]+'）</div>';
+  html += '<div id="noteStatsZone"></div>';
+  document.getElementById('noteBody').innerHTML = html;
+  renderNotePresetForm();
+  renderNoteSearchResults();
+  renderNoteStats();
+}
+function editNotePreset(id){ editingNotePresetId = id; renderNotePresetForm(); }
+function renderNotePresetForm(){
+  const zone = document.getElementById('notePresetFormZone');
+  if(!zone) return;
+  if(editingNotePresetId === undefined){ zone.innerHTML=''; return; }
+  const isNew = editingNotePresetId === null;
+  const p = isNew ? {label:'', color:SWATCHES[Math.floor(Math.random()*SWATCHES.length)]} : presetById(editingNotePresetId);
+  if(!p){ zone.innerHTML=''; return; }
+  let html = '<div class="form-card">';
+  html += '<div class="form-row"><label>內容</label><input type="text" id="npLabel" maxlength="10" value="'+esc(p.label)+'" placeholder="例如：看電影"></div>';
+  html += '<div class="form-row"><label>顏色</label><div class="swatch-picker" id="npSwatch">' +
+    SWATCHES.map(c => '<div class="swatch-opt'+(c===p.color?' picked':'')+'" style="background:'+c+'" onclick="pickNoteSwatch(this,\''+c+'\')"></div>').join('') + '</div></div>';
+  html += '<div class="form-actions"><button class="btn btn-ghost" onclick="editingNotePresetId=undefined; renderNotePresetForm();">取消</button><button class="btn btn-primary" onclick="saveNotePreset('+(isNew?'true':'false')+')">儲存</button></div>';
+  html += '</div>';
+  zone.innerHTML = html;
+  zone.dataset.color = p.color;
+}
+function pickNoteSwatch(el,color){
+  document.querySelectorAll('#npSwatch .swatch-opt').forEach(e=>e.classList.remove('picked'));
+  el.classList.add('picked');
+  document.getElementById('notePresetFormZone').dataset.color = color;
+}
+function saveNotePreset(isNew){
+  const label = document.getElementById('npLabel').value.trim();
+  if(!label){ toast('請輸入內容'); return; }
+  const color = document.getElementById('notePresetFormZone').dataset.color || SWATCHES[0];
+  if(isNew){
+    state.notePresets.push({id:uid(), label:label, color:color});
+  } else {
+    Object.assign(presetById(editingNotePresetId), {label:label, color:color});
+  }
+  editingNotePresetId = undefined;
+  saveState();
+  renderNoteBody();
+  toast('已儲存');
+}
+function deleteNotePreset(id){
+  showConfirm('確定要刪除這個常用記事嗎？已經記錄的內容不會被刪除。', () => {
+    state.notePresets = state.notePresets.filter(p => p.id !== id);
+    saveState();
+    renderNoteBody();
+    toast('已刪除');
+  });
+}
+function renderNoteSearchResults(){
+  const input = document.getElementById('noteSearchInput');
+  const q = input ? input.value.trim() : '';
+  const zone = document.getElementById('noteSearchResults');
+  if(!zone) return;
+  if(!q){ zone.innerHTML = ''; return; }
+  const results = [];
+  Object.keys(state.schedule).sort().reverse().forEach(ds => {
+    const notes = state.schedule[ds].notes || [];
+    notes.forEach(n => {
+      if(n.text.indexOf(q) !== -1) results.push({ds:ds, text:n.text});
+    });
+  });
+  if(results.length === 0){ zone.innerHTML = '<div class="ov-empty">找不到符合的記事</div>'; return; }
+  zone.innerHTML = results.slice(0,50).map(r => {
+    const d = new Date(r.ds+'T00:00:00');
+    return '<div class="settings-row" style="cursor:pointer;" onclick="jumpToNoteDate(\''+r.ds+'\')">' +
+      '<div class="info"><div class="name">'+esc(r.text)+'</div><div class="meta">'+(d.getMonth()+1)+'月'+d.getDate()+'日</div></div>' +
+      '</div>';
+  }).join('');
+}
+function jumpToNoteDate(dateStr){
+  const d = new Date(dateStr+'T00:00:00');
+  view = {year:d.getFullYear(), month:d.getMonth()};
+  renderAll();
+  openDaySheet(dateStr);
+}
+function renderNoteStats(){
+  const zone = document.getElementById('noteStatsZone');
+  if(!zone) return;
+  const monthDates = {};
+  monthDateStrings().forEach(ds => { monthDates[ds] = true; });
+  const counts = {};
+  let customTotal = 0, customMonth = 0;
+  Object.keys(state.schedule).forEach(ds => {
+    const notes = state.schedule[ds].notes || [];
+    notes.forEach(n => {
+      const inMonth = !!monthDates[ds];
+      if(n.presetId){
+        if(!counts[n.presetId]) counts[n.presetId] = {month:0, total:0};
+        counts[n.presetId].total++;
+        if(inMonth) counts[n.presetId].month++;
+      } else {
+        customTotal++;
+        if(inMonth) customMonth++;
+      }
+    });
+  });
+  const rows = state.notePresets.map(p => {
+    const c = counts[p.id] || {month:0, total:0};
+    return {label:p.label, color:p.color, month:c.month, total:c.total};
+  }).filter(r => r.total > 0).sort((a,b) => b.total - a.total);
+  let html = '';
+  if(rows.length === 0 && customTotal === 0){
+    html = '<div class="ov-empty">還沒有記事資料</div>';
+  } else {
+    rows.forEach(r => {
+      html += '<div class="stat-row"><div class="label"><span class="dot" style="background:'+r.color+'"></span>'+esc(r.label)+'</div>' +
+        '<div class="counts">本月 '+r.month+' 次．累計 '+r.total+' 次</div></div>';
+    });
+    if(customTotal > 0){
+      html += '<div class="stat-row"><div class="label"><span class="dot" style="background:var(--ink-soft)"></span>自訂內容</div>' +
+        '<div class="counts">本月 '+customMonth+' 次．累計 '+customTotal+' 次</div></div>';
+    }
+  }
+  zone.innerHTML = html;
+}
+
+/* ---------- Cloud sync ---------- */
+function randomCode(){
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s = '';
+  for(let i=0;i<8;i++) s += chars[Math.floor(Math.random()*chars.length)];
+  return s;
+}
+function renderSyncBody(){
+  let html = '';
+  html += '<div class="sync-status"><span class="sync-dot'+(state.syncCode?' on':'')+'"></span>' +
+    (state.syncCode ? '已連線・代碼 '+esc(state.syncCode) : '尚未連線，目前僅儲存在此裝置') + '</div>';
+  if(!fbAvailable){
+    html += '<div class="sync-note">這個檔案還沒有設定雲端資料庫，目前只能在同一台裝置上使用。若要讓兩人的手機即時同步，請在程式碼開頭的 firebaseConfig 內填入你自己的 Firebase 專案設定。</div>';
+  } else if(state.syncCode){
+    html += '<button class="btn btn-ghost" style="width:100%;" onclick="disconnectSync()">中斷同步</button>';
+  } else {
+    html += '<div class="field-label">輸入雙方約定的同步代碼</div>';
+    html += '<div class="sync-code-row"><input type="text" id="syncCodeInput" maxlength="8" placeholder="例如 A1B2C3D4" class="time-input" style="width:auto;flex:1;">' +
+      '<button class="dice-btn" onclick="document.getElementById(\'syncCodeInput\').value = randomCode()">🎲</button></div>';
+    html += '<div class="form-actions"><button class="btn btn-primary" style="flex:1;" onclick="connectSync()">連線 / 建立同步</button></div>';
+    html += '<div class="sync-note">兩人只要在各自的手機輸入「同一組代碼」即可同步。第一次建立時可以按🎲產生代碼，再把代碼分享給對方輸入。</div>';
+  }
+  document.getElementById('syncBody').innerHTML = html;
+}
+function connectSync(){
+  const code = document.getElementById('syncCodeInput').value.trim().toUpperCase();
+  if(!code){ toast('請輸入或產生一組代碼'); return; }
+  if(!fbAvailable){ toast('尚未設定 Firebase，無法使用雲端同步'); return; }
+  state.syncCode = code;
+  saveState(false);
+  startSyncListener();
+  renderSyncBody();
+  toast('已連線，正在同步中');
+}
+function disconnectSync(){
+  if(syncUnsub){ syncUnsub(); syncUnsub = null; }
+  state.syncCode = '';
+  saveState(false);
+  renderSyncBody();
+  toast('已中斷同步');
+}
+function startSyncListener(){
+  if(!fbAvailable || !state.syncCode) return;
+  if(syncUnsub) syncUnsub();
+  const ref = db.collection('tongkuang_calendars').doc(state.syncCode);
+  syncUnsub = ref.onSnapshot(function(snap){
+    if(!snap.exists){
+      pushToCloud(ref);
+      return;
+    }
+    const data = snap.data();
+    if(!data || data.deviceId === state.deviceId) return; // our own echo
+    const myDeviceId = state.deviceId, myCode = state.syncCode;
+    state = Object.assign({}, defaultState(), data, {deviceId: myDeviceId, syncCode: myCode});
+    localStorage.setItem(LS_KEY, JSON.stringify(state));
+    renderAll();
+  }, function(err){
+    console.warn('sync error', err);
+    toast('同步發生問題，請檢查網路連線');
+  });
+}
+function scheduleCloudPush(){
+  if(!fbAvailable || !state.syncCode) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(function(){
+    const ref = db.collection('tongkuang_calendars').doc(state.syncCode);
+    pushToCloud(ref);
+  }, 700);
+}
+function pushToCloud(ref){
+  try{
+    const payload = Object.assign({}, state, {updatedAt: Date.now()});
+    ref.set(payload).catch(function(err){ console.warn(err); toast('同步失敗，請檢查網路'); });
+  }catch(e){ console.warn(e); }
+}
+
+/* ---------- Sheet open/close ---------- */
+function openSheet(name){
+  closeAllSheets(true);
+  document.getElementById('backdrop').classList.add('show');
+  if(name === 'day') document.getElementById('sheetDay').classList.add('show');
+  if(name === 'shift'){ editingShiftId = undefined; renderShiftBody(); document.getElementById('sheetShift').classList.add('show'); }
+  if(name === 'member'){ editingMemberId = undefined; renderMemberBody(); document.getElementById('sheetMember').classList.add('show'); }
+  if(name === 'note'){ editingNotePresetId = undefined; renderNoteBody(); document.getElementById('sheetNote').classList.add('show'); }
+  if(name === 'sync'){ renderSyncBody(); document.getElementById('sheetSync').classList.add('show'); }
+}
+function closeAllSheets(keepBackdrop){
+  ['sheetDay','sheetShift','sheetMember','sheetNote','sheetSync'].forEach(function(id){ document.getElementById(id).classList.remove('show'); });
+  if(!keepBackdrop) document.getElementById('backdrop').classList.remove('show');
+}
+
+/* ---------- First run tip ---------- */
+function renderFirstRunTip(){
+  const hasAnyData = Object.keys(state.schedule).length > 0;
+  document.getElementById('firstRunTip').classList.toggle('show', !hasAnyData);
+}
+
+/* ---------- Master render ---------- */
+function renderAll(){
+  renderAnniversaryStrip();
+  renderMonthNav();
+  renderSummary();
+  renderGrid();
+  renderOverview();
+  renderFirstRunTip();
+}
+
+renderAll();
+if(state.syncCode) startSyncListener();
+</script>
+</body>
+</html>
